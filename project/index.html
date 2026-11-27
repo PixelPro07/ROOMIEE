@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#1a1a1a">
+    <meta name="description" content="ROOMIE - 3D Virtual Room Designer">
+    <title>ROOMIE - 3D Room Designer</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Three.js -->
+    <script src="assets/three.min.js"></script>
+    <script src="assets/OrbitControls.js"></script>
+    <script src="assets/GLTFLoader.js"></script>
+    <script src="assets/BufferGeometryUtils.js"></script>
+</head>
+<body>
+    <div id="app">
+        <!-- Home Screen -->
+        <div id="home-screen" class="screen active">
+            <header class="home-header">
+                <div class="logo">
+                    <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M24 4L4 20V44H44V20L24 4Z" stroke="currentColor" stroke-width="2.5" fill="none"/>
+                        <path d="M4 20H44" stroke="currentColor" stroke-width="2"/>
+                        <rect x="18" y="28" width="12" height="16" rx="1" stroke="currentColor" stroke-width="2" fill="none"/>
+                        <circle cx="24" cy="34" r="2" fill="currentColor"/>
+                    </svg>
+                    <h1>ROOMIE</h1>
+                </div>
+                <button id="theme-toggle" class="icon-btn" aria-label="Toggle theme">
+                    <svg class="sun-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="5"/>
+                        <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                    </svg>
+                    <svg class="moon-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                    </svg>
+                </button>
+            </header>
+            
+            <main class="home-main">
+                <div class="welcome">
+                    <h2>Design Your 3D Dream Room</h2>
+                    <p>Create stunning interiors with furniture and decor</p>
+                </div>
+                
+                <button id="create-room-btn" class="primary-btn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M12 5v14M5 12h14"/>
+                    </svg>
+                    Create New Room
+                </button>
+                
+                <div id="rooms-container" class="rooms-container">
+                    <div id="empty-state" class="empty-state">
+                        <svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M32 8L8 24V56H56V24L32 8Z"/>
+                            <path d="M8 24H56"/>
+                            <rect x="24" y="32" width="16" height="24" rx="1"/>
+                        </svg>
+                        <p>No rooms yet</p>
+                        <p class="subtext">Create your first 3D room to get started</p>
+                    </div>
+                    <div id="rooms-list" class="rooms-list"></div>
+                </div>
+            </main>
+            
+            <button id="settings-btn" class="icon-btn settings-btn" aria-label="Settings">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                </svg>
+            </button>
+        </div>
+        
+        <!-- Create Room Modal -->
+        <div id="create-room-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Create New Room</h2>
+                    <button class="close-btn" aria-label="Close">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 6L6 18M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+                <form id="create-room-form">
+                    <div class="form-group">
+                        <label for="room-name">Room Name</label>
+                        <input type="text" id="room-name" placeholder="My 3D Room" required maxlength="30">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Room Dimensions</label>
+                        <div class="size-options">
+                            <label class="size-option">
+                                <input type="radio" name="room-size" value="small" checked>
+                                <span>Small<br><small>6×5m</small></span>
+                            </label>
+                            <label class="size-option">
+                                <input type="radio" name="room-size" value="medium">
+                                <span>Medium<br><small>8×6m</small></span>
+                            </label>
+                            <label class="size-option">
+                                <input type="radio" name="room-size" value="large">
+                                <span>Large<br><small>10×8m</small></span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Room Type</label>
+                        <div class="layout-options">
+                            <label class="layout-option">
+                                <input type="radio" name="room-layout" value="living" checked>
+                                <span>Living Room</span>
+                            </label>
+                            <label class="layout-option">
+                                <input type="radio" name="room-layout" value="bedroom">
+                                <span>Bedroom</span>
+                            </label>
+                            <label class="layout-option">
+                                <input type="radio" name="room-layout" value="gaming">
+                                <span>Gaming</span>
+                            </label>
+                            <label class="layout-option">
+                                <input type="radio" name="room-layout" value="studio">
+                                <span>Studio</span>
+                            </label>
+                            <label class="layout-option">
+                                <input type="radio" name="room-layout" value="blank">
+                                <span>Blank</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Floor Material</label>
+                        <div id="floor-options-create" class="floor-options-create"></div>
+                    </div>
+                    
+                    <button type="submit" class="primary-btn full-width">Create Room</button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Room Editor Screen -->
+        <div id="editor-screen" class="screen">
+            <!-- Top Toolbar -->
+            <header class="editor-header">
+                <button id="back-btn" class="icon-btn" aria-label="Back">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M19 12H5M12 19l-7-7 7-7"/>
+                    </svg>
+                </button>
+                <div class="editor-title">
+                    <h2 id="editor-room-name">Room Name</h2>
+                    <span id="save-status" class="save-status">Saved</span>
+                </div>
+                <div class="editor-actions">
+                    <button id="undo-btn" class="icon-btn" aria-label="Undo">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 7v6h6M3 13a9 9 0 1 0 3-7.7"/>
+                        </svg>
+                    </button>
+                    <button id="redo-btn" class="icon-btn" aria-label="Redo">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 7v6h-6M21 13a9 9 0 1 1-3-7.7"/>
+                        </svg>
+                    </button>
+                    <button id="export-btn" class="icon-btn" aria-label="Export">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+                        </svg>
+                    </button>
+                    <button id="save-btn" class="icon-btn" aria-label="Save">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                            <polyline points="17 21 17 13 7 13 7 21"/>
+                            <polyline points="7 3 7 8 15 8"/>
+                        </svg>
+                    </button>
+                </div>
+            </header>
+            
+            <!-- 3D Canvas Container -->
+            <div id="canvas-container" class="canvas-container">
+                <canvas id="room-canvas"></canvas>
+                
+                <!-- Selection Info Overlay -->
+                <div id="selection-info" class="selection-info hidden">
+                    <span id="selected-object-name">Object Name</span>
+                </div>
+                
+                <!-- Placement Hint -->
+                <div id="placement-hint" class="placement-hint hidden">
+                    Click to place • Esc to cancel
+                </div>
+            </div>
+            
+            <!-- Bottom Toolbar (Mobile) -->
+            <div class="bottom-toolbar">
+                <button id="furniture-btn-mobile" class="toolbar-btn active">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7"/>
+                        <rect x="14" y="3" width="7" height="7"/>
+                        <rect x="14" y="14" width="7" height="7"/>
+                        <rect x="3" y="14" width="7" height="7"/>
+                    </svg>
+                    <span>Add</span>
+                </button>
+                <button id="select-btn" class="toolbar-btn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/>
+                    </svg>
+                    <span>Select</span>
+                </button>
+                <button id="rotate-btn-mobile" class="toolbar-btn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M23 4v6h-6M1 20v-6h6"/>
+                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                    </svg>
+                    <span>Rotate</span>
+                </button>
+                <button id="duplicate-btn-mobile" class="toolbar-btn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                    </svg>
+                    <span>Copy</span>
+                </button>
+                <button id="delete-btn-mobile" class="toolbar-btn delete">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3 6 5 6 21 6"/>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                    </svg>
+                    <span>Delete</span>
+                </button>
+                <button id="customize-btn-mobile" class="toolbar-btn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                    <span>Style</span>
+                </button>
+            </div>
+            
+            <!-- Furniture Library Panel (Mobile Bottom Sheet) -->
+            <div id="furniture-panel" class="bottom-sheet">
+                <div class="sheet-handle"></div>
+                <div class="sheet-header">
+                    <h3>Furniture Library</h3>
+                    <button class="close-sheet-btn" aria-label="Close">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 6L6 18M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="category-tabs">
+                    <button class="category-tab active" data-category="sofas">Sofas</button>
+                    <button class="category-tab" data-category="beds">Beds</button>
+                    <button class="category-tab" data-category="chairs">Chairs</button>
+                    <button class="category-tab" data-category="tables">Tables</button>
+                    <button class="category-tab" data-category="desks">Desks</button>
+                    <button class="category-tab" data-category="storage">Storage</button>
+                    <button class="category-tab" data-category="lighting">Lighting</button>
+                    <button class="category-tab" data-category="decor">Decor</button>
+                    <button class="category-tab" data-category="windows">Windows</button>
+                    <button class="category-tab" data-category="doors">Doors</button>
+                </div>
+                <div id="furniture-grid" class="furniture-grid"></div>
+            </div>
+            
+            <!-- Customize Panel -->
+            <div id="customize-panel" class="bottom-sheet">
+                <div class="sheet-handle"></div>
+                <div class="sheet-header">
+                    <h3>Customize Room</h3>
+                    <button class="close-sheet-btn" aria-label="Close">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 6L6 18M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="customize-content">
+                    <div class="customize-section">
+                        <h4>Floor Material</h4>
+                        <div id="floor-material-options" class="material-options"></div>
+                    </div>
+                    <div class="customize-section">
+                        <h4>Wall Color</h4>
+                        <div id="wall-color-options" class="color-options"></div>
+                    </div>
+                    <div class="customize-section">
+                        <h4>Lighting</h4>
+                        <div class="lighting-controls">
+                            <label>
+                                <span>Brightness</span>
+                                <input type="range" id="brightness-slider" min="0" max="200" value="100">
+                            </label>
+                        </div>
+                    </div>
+                    <div class="customize-section">
+                        <h4>Grid Snap</h4>
+                        <label class="toggle-label">
+                            <input type="checkbox" id="grid-snap-toggle" checked>
+                            <span>Enable grid snapping</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Delete Confirmation Modal -->
+        <div id="delete-modal" class="modal">
+            <div class="modal-content small">
+                <div class="modal-header">
+                    <h2>Delete Room?</h2>
+                    <button class="close-btn" aria-label="Close">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 6L6 18M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+                <p>This action cannot be undone.</p>
+                <div class="modal-actions">
+                    <button id="cancel-delete-btn" class="secondary-btn">Cancel</button>
+                    <button id="confirm-delete-btn" class="danger-btn">Delete</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Rename Modal -->
+        <div id="rename-modal" class="modal">
+            <div class="modal-content small">
+                <div class="modal-header">
+                    <h2>Rename Room</h2>
+                    <button class="close-btn" aria-label="Close">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 6L6 18M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+                <form id="rename-form">
+                    <div class="form-group">
+                        <input type="text" id="rename-input" placeholder="Room name" required maxlength="30">
+                    </div>
+                    <button type="submit" class="primary-btn full-width">Save</button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Settings Modal -->
+        <div id="settings-modal" class="modal">
+            <div class="modal-content small">
+                <div class="modal-header">
+                    <h2>Settings</h2>
+                    <button class="close-btn" aria-label="Close">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 6L6 18M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="settings-content">
+                    <div class="setting-item">
+                        <label>Theme</label>
+                        <div class="theme-toggle">
+                            <button class="theme-option-btn active" data-theme="dark">Dark</button>
+                            <button class="theme-option-btn" data-theme="light">Light</button>
+                        </div>
+                    </div>
+                    <div class="setting-item">
+                        <button id="clear-data-btn" class="danger-btn full-width">Clear All Data</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Toast Notification -->
+        <div id="toast" class="toast"></div>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>
